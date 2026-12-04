@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<div class="card">
+  <h2>{{ course.course_id }} – {{ course.title }} {{ course.credit_hours }} {{ course.department }}  {{ course.description }}</h2>
+  <p class="meta">Credits: {{ course.credit_hours }} | Department: {{ course.department }}</p>
+  <p>{{ course.description }}</p>
+
+  <h3>Prerequisites</h3>
+  <ul>
+    <li><a href="{{ url_for('course.course_details', course_id=p.prereq_id) }}">prereq_name </a></li>
+  </ul>
+
+
+  <h3>Sections</h3>
+  <table>
+    <tr><th>Section</th><th>Semester</th><th>Instructor</th><th>Meetings</th><th>Seats left</th></tr>
+    <tr>
+      <td>section_id</td>
+      <td>semester</td>
+      <td>instructor_name</td>
+      <td>day  start_time–end_time ( location )</td>
+      <td> seats_left  / capacity </td>
+    </tr>
+  </table>
+
+  <p><a href="{{ url_for('course.list_courses') }}">← Back to courses</a></p>
+</div>
+
+{% endblock %}

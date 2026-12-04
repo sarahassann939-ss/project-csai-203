@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Course Prerequisite Checker</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <nav class="navbar">
+            <span class="logo">Course Planner</span>
+            {% if session.user_id %}
+            <div class="links">
+                <a href="{{ url_for('course.list_courses') }}">Courses</a>
+                <a href="{{ url_for('course.electives') }}">Electives</a>
+            </div>
+            {% endif %}
+            <div class="user">{{ session['name'] }} · <a href="{{ url_for('auth.logout') }}">Logout</a></div>
+        </nav>
+        <main>{% block content %}{% endblock %}</main>
+        <footer>CSAI 203 · Fall 2026</footer>
+    </body>
+</html>
