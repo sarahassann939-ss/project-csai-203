@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Registration - Academic Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='registration.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Academic Planner</div>
+        <div class="nav-links">
+            <a href="/courses">Courses</a>
+            <a href="/registration" class="active">Register</a>
+            <a href="/schedule">Schedule</a>
+            <a href="/logout">Logout</a>
+        </div>
+        <div class="user-info">{{ session.get('name', 'Student') }}</div>
+    </nav>
+
+    <main class="container">
+        <div class="header-bar">
+            <h2>Semester: Fall 2026</h2>
+            <div class="credit-badge">Credit Hours: <strong>{{ total_credits }} / {{ max_credits }}</strong></div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Registered Courses Section -->
+        <section class="panel">
+            <h3>My Registered Courses</h3>
+            {% if registered %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Title</th>
+                            <th>Credits</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in registered %}
+                        <tr>
+                            <td>{{ item.course_id }}</td>
+                            <td>{{ item.title }}</td>
+                            <td>{{ item.credit_hours }}</td>
+                            <td>
+                                <form action="{{ url_for('registration.remove_course', enrollment_id=item.enrollment_id) }}" method="POST">
+                                    <button type="submit" class="btn btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted">No courses registered yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- Available Sections List -->
+        <section class="panel">
+            <h3>Available Course Sections</h3>
+            {% for sec in sections %}
+            <div class="course-card">
+                <div class="course-info">
+                    <h4>{{ sec.course_id }} - {{ sec.title }}</h4>
+                    <p>
+                        <strong>Credits:</strong> {{ sec.credit_hours }} |
+                        <strong>Section:</strong> {{ sec.section_id }} |
+                        <strong>Seats:</strong> {{ sec.capacity - sec.enrolled_count }} / {{ sec.capacity }} available
+                    </p>
+                    <p>
+                        <strong>Instructor:</strong> {{ sec.instructor_name or 'TBA' }} |
+                        <strong>Time:</strong> {{ sec.schedule_str or 'TBA' }}
+                    </p>
+                    <p>
+                        <strong>Prerequisites:</strong>
+                        {% if sec.prereq_satisfied %}
+                            <span class="status-ok">Satisfied</span>
+                        {% else %}
+                            <span class="status-err">Missing ({{ sec.missing_prereqs | join(', ') }})</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="course-action">
+                    {% if sec.section_id in registered_section_ids %}
+                        <button class="btn btn-disabled" disabled>Registered</button>
+                    {% elif sec.enrolled_count >= sec.capacity %}
+                        <button class="btn btn-disabled" disabled>Full</button>
+                    {% else %}
+                        <form action="{{ url_for('registration.register_course', section_id=sec.section_id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary">Register Course</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
