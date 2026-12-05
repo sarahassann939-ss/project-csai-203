@@ -1,5 +1,5 @@
 from DB import query_all
-Grades = {"A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"}
+Grades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"]
 
 def meet_min_grade(grade, min_grade):
     if not min_grade:

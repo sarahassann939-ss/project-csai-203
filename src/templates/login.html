@@ -1,3 +1,4 @@
+{% extends "base.html" %}{% block content %}
 <div class="card narrow">
   <h2>Login</h2>
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
@@ -9,3 +10,4 @@
     <button type="submit">LOGIN</button>
   </form>
 </div>
+{% endblock %}

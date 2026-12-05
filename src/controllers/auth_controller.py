@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from models.user import User
-from auth_utils import login_required
+from controllers.auth_utils import login_required
 
 
 auth_blueprint = Blueprint('auth', __name__)
