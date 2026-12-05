@@ -21,9 +21,9 @@ def view_timetable():
 @schedule_bp.get('/courses/<course_id>/sections')
 @login_required()
 def view_sections_schedule(course_id):
-    course = Course.get_course_by_id(db, course_id)
+    course = Course.get_course_by_id(course_id)
     if not course:
         abort(404, description="Course not found")
-    sections = Course.get_sections(db, course_id)
-    
-    return render_template('sections_schedule.html', course=course, sections=sections)
+    sections = Course.get_sections(course_id)
+
+    return render_template('section_schedule.html', course=course, sections=sections)
