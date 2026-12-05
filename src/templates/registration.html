@@ -20,7 +20,7 @@
     <main class="container">
         <div class="header-bar">
             <h2>Semester: Fall 2026</h2>
-            <div class="credit-badge">Credit Hours: <strong>{{ total_credits }} / {{ max_credits }}</strong></div>
+            <div class="credit-badge">Credit Hours: <strong>{{ total }} / 18</strong></div>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -30,6 +30,10 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+
+        {% if warning %}
+            <div class="alert alert-warning">{{ warning }}</div>
+        {% endif %}
 
         <!-- Registered Courses Section -->
         <section class="panel">
@@ -51,7 +55,7 @@
                             <td>{{ item.title }}</td>
                             <td>{{ item.credit_hours }}</td>
                             <td>
-                                <form action="{{ url_for('registration.remove_course', enrollment_id=item.enrollment_id) }}" method="POST">
+                                <form action="{{ url_for('registration.remove_course', section_id=item.section_id) }}" method="POST">
                                     <button type="submit" class="btn btn-danger">Remove</button>
                                 </form>
                             </td>
@@ -74,26 +78,30 @@
                     <p>
                         <strong>Credits:</strong> {{ sec.credit_hours }} |
                         <strong>Section:</strong> {{ sec.section_id }} |
-                        <strong>Seats:</strong> {{ sec.capacity - sec.enrolled_count }} / {{ sec.capacity }} available
+                        <strong>Seats:</strong> {{ sec.seats_left }} / {{ sec.capacity }} available
                     </p>
                     <p>
-                        <strong>Instructor:</strong> {{ sec.instructor_name or 'TBA' }} |
-                        <strong>Time:</strong> {{ sec.schedule_str or 'TBA' }}
+                        <strong>Instructor:</strong> {{ sec.instructor or 'TBA' }} |
+                        <strong>Time:</strong> {% for m in sec.times %}
+                            {{ m.day }} {{ (m.start_time|string)[:-3] }}-{{ (m.end_time|string)[:-3] }}{% if not loop.last %}, {% endif %}
+                        {% else %}
+                            TBA
+                        {% endfor %}
                     </p>
                     <p>
                         <strong>Prerequisites:</strong>
-                        {% if sec.prereq_satisfied %}
+                        {% if not sec.missing %}
                             <span class="status-ok">Satisfied</span>
                         {% else %}
-                            <span class="status-err">Missing ({{ sec.missing_prereqs | join(', ') }})</span>
+                            <span class="status-err">Missing ({{ sec.missing | join(', ') }})</span>
                         {% endif %}
                     </p>
                 </div>
 
                 <div class="course-action">
-                    {% if sec.section_id in registered_section_ids %}
-                        <button class="btn btn-disabled" disabled>Registered</button>
-                    {% elif sec.enrolled_count >= sec.capacity %}
+                    {% if sec.taken %}
+                        <button class="btn btn-disabled" disabled>Already Taken</button>
+                    {% elif sec.seats_left <= 0 %}
                         <button class="btn btn-disabled" disabled>Full</button>
                     {% else %}
                         <form action="{{ url_for('registration.register_course', section_id=sec.section_id) }}" method="POST">

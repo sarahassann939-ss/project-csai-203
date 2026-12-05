@@ -2,10 +2,10 @@ USE academic_planner;
 
 
 INSERT INTO users (user_id, name, email, password_hash, role) VALUES
-(1, 'Admin', 'admin@zewailcity.edu.eg', 'admin1', 'admin'),
-(2, 'Nour Walid', 's-nour.walid@zewailcity.edu.eg', 'student1', 'student'),
-(3, 'Malak Elsharkawy', 's-malak.elsharkawy@zewailcity.edu.eg', 'student2', 'student'),
-(4, 'Sara Hassan', 's-sara.mansour@zewailcity.edu.eg', 'student3', 'student');
+(1, 'Admin', 'admin@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$FZ4OljTQk0LIDDNF$d39d7ec44128e94a700137a4ea35719727a45f0330fbe8dd2276c42cae2196ec', 'admin'),
+(2, 'Nour Walid', 's-nour.walid@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$6GrxMTZfBT0DybHd$1ece319e43cd1db565a176529fe5ab958acfef409083591ac2e9b15b8dfabe99', 'student'),
+(3, 'Malak Elsharkawy', 's-malak.elsharkawy@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$WC69E6HgG3quQEps$3c48871640d6a49995b22ded5a16f5f61f7d5354ab4d2948c056647d8964214b', 'student'),
+(4, 'Sara Hassan', 's-sara.mansour@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$Jx22Tq0wMvrnTGBu$a43b9f5c1bf876ee8aeda5ada50121eff08245788b2a12ec0b94bde4cff80534', 'student');
 
 
 INSERT INTO admins (admin_id) VALUES (1);
@@ -89,7 +89,6 @@ INSERT INTO section_meetings (section_id, day, start_time, end_time, location) V
 
 (5, 'Monday',    '10:00:00', '12:00:00', 'G019-B'),
 (6, 'Wednesday', '10:00:00', '12:00:00', 'G019-B'),
-)
 (7, 'Sunday',    '12:00:00', '14:00:00', 'G019-B'),
 (8, 'Tuesday',   '12:00:00', '14:00:00', 'G006-B'),
 (9, 'Thursday',  '10:00:00', '12:00:00', 'G006-B'),

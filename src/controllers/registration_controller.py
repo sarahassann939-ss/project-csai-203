@@ -7,10 +7,10 @@ from models.registration_models import Section, Enrollment, CreditHourCalculator
 from models.schedule import Schedule
 
 SEMESTER = 'Fall 2026'
-registration_bp = Blueprint('registration', __name__)
+registration_blueprint = Blueprint('registration', __name__)
 
 
-@registration_bp.get('/registration')
+@registration_blueprint.get('/registration')
 @login_required('student')
 def view_registration():
     db = get_db_connection()
@@ -26,7 +26,7 @@ def view_registration():
     return page
 
 
-@registration_bp.post('/registration/add/<int:section_id>')
+@registration_blueprint.post('/registration/add/<int:section_id>')
 @login_required('student')
 def register_course(section_id):
     db = get_db_connection()
@@ -55,7 +55,7 @@ def register_course(section_id):
     return redirect(url_for('registration.view_registration'))
 
 
-@registration_bp.post('/registration/remove/<int:section_id>')
+@registration_blueprint.post('/registration/remove/<int:section_id>')
 @login_required('student')
 def remove_course(section_id):
     db = get_db_connection()
