@@ -1,18 +1,22 @@
 from DB import query_all
-from course import Course
+from models.course import Course
 
 class CourseSearch:
     @staticmethod
-    def search_courses(keyword, department=None, elective=None):
-        """Search for courses by keyword in name or description."""
-        sql_query = "SELECT * FROM courses WHERE (name LIKE %s OR description LIKE %s)"
-        params = [f"%{keyword}%", f"%{keyword}%"]
+    def search_courses(keyword, department=None, elective=False):
+        sql_query = ("SELECT DISTINCT c.* FROM courses c "
+                     "LEFT JOIN sections s ON s.course_id = c.course_id "
+                     "LEFT JOIN instructors i ON i.instructor_id = s.instructor_id "
+                     "WHERE (c.title LIKE %s OR c.course_id LIKE %s "
+                     "OR c.department LIKE %s OR i.name LIKE %s)")
+        params = [f"%{keyword}%"] * 4
         if department:
-            sql_query += " AND department = %s"
+            sql_query += " AND c.department = %s"
             params.append(department)
-        if elective is not None:
-            sql_query += " AND is_elective = %s"
-            params.append(elective)
-        sql_query += " ORDER BY course_id"
+        if elective:
+            sql_query += " AND c.is_elective = TRUE"
+        sql_query += " ORDER BY c.course_id"
         rows = query_all(sql_query, tuple(params))
-        return [Course(row['id'], row['name'], row['description'], row['credits']) for row in rows]
+        return [Course(row['course_id'], row['title'], row['description'],
+                       row['department'], row['credit_hours'], row['is_elective'])
+                for row in rows]

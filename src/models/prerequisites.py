@@ -1,6 +1,6 @@
 from DB import query_all
+GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"]
 
-GRADES = ['F', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A']
 
 
 def meets_min_grade(grade, min_grade):

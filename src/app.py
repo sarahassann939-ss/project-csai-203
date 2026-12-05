@@ -4,7 +4,7 @@ from controllers.course_controller import course_blueprint
 from controllers.auth_controller import auth_blueprint
 
 
-app = Flask(__name__, template_folder='views')
+app = Flask(__name__, template_folder='templates')
 app.config.from_object(Config)
 
 app.register_blueprint(auth_blueprint)

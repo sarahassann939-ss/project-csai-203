@@ -14,8 +14,8 @@
                 <a href="{{ url_for('course.list_courses') }}">Courses</a>
                 <a href="{{ url_for('course.electives') }}">Electives</a>
             </div>
-            {% endif %}
             <div class="user">{{ session['name'] }} · <a href="{{ url_for('auth.logout') }}">Logout</a></div>
+            {% endif %}
         </nav>
         <main>{% block content %}{% endblock %}</main>
         <footer>CSAI 203 · Fall 2026</footer>
