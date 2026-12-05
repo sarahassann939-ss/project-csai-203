@@ -1,13 +1,15 @@
 from flask import Flask, render_template
 from config import Config
 from controllers.course_controller import course_blueprint
+from controllers.registration_controller import registration_blueprint
 from controllers.auth_controller import auth_blueprint
 
 
-app = Flask(__name__, template_folder='views')
+app = Flask(__name__, template_folder='templates')
 app.config.from_object(Config)
 
 app.register_blueprint(auth_blueprint)
+app.register_blueprint(registration_blueprint)
 app.register_blueprint(course_blueprint)
 
 @app.errorhandler(404)

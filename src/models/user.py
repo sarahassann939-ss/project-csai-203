@@ -23,7 +23,7 @@ class User:
 
     @classmethod
     def get_user_by_id(cls, user_id):
-        row = query_one("SELECT * FROM users WHERE id = %s", (user_id,))
+        row = query_one("SELECT * FROM users WHERE user_id = %s", (user_id,))
         return cls._from_row(row)
 
     def verify_password(self, password):
