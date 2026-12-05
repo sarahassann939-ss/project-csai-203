@@ -13,6 +13,12 @@
             <div class="links">
                 <a href="{{ url_for('course.list_courses') }}">Courses</a>
                 <a href="{{ url_for('course.electives') }}">Electives</a>
+                 {% if session.user_role == 'student' %}
+                <a href="{{ url_for('registration.view_registration') }}">Register</a>
+                <a href="{{ url_for('schedule.view_timetable') }}">Schedule</a>
+                {% elif session.user_role == 'admin' %}
+                <a href="{{ url_for('admin.list_courses') }}">Manage Courses</a>
+                {% endif %}
             </div>
             <div class="user">{{ session['name'] }} · <a href="{{ url_for('auth.logout') }}">Logout</a></div>
             {% endif %}
@@ -21,3 +27,5 @@
         <footer>CSAI 203 · Fall 2026</footer>
     </body>
 </html>
+
+

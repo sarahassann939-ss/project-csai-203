@@ -1,0 +1,208 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+
+from controllers.auth_utils import login_required
+from models.admin import CourseAdmin, SectionAdmin, SectionMeeting, DAYS
+from models.prerequisites import GRADES
+
+admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
+
+SEMESTER = 'Fall 2026'
+
+
+def handle_action(action, message):
+    try:
+        action()
+        flash(message, 'success')
+    except ValueError as e:
+        flash(str(e), 'danger')
+
+
+def back(course_id):
+    return redirect(url_for('admin.manage_course', course_id=course_id))
+
+
+@admin_bp.get('/courses')
+@login_required('admin')
+def list_courses():
+    courses = CourseAdmin.list_courses()
+    return render_template('admin_courses.html', courses=courses, selected=None)
+
+
+@admin_bp.post('/courses/add')
+@login_required('admin')
+def add_course():
+    f = request.form
+
+    handle_action(
+        lambda: CourseAdmin.add_course(
+            f.get('course_id'),
+            f.get('title'),
+            f.get('description'),
+            f.get('department'),
+            f.get('credit_hours'),
+            f.get('is_elective') == '1'
+        ),
+        'Course added.'
+    )
+
+    return redirect(url_for('admin.list_courses'))
+
+
+@admin_bp.get('/courses/<course_id>')
+@login_required('admin')
+def manage_course(course_id):
+    course = CourseAdmin.get_course(course_id)
+
+    if not course:
+        abort(404)
+
+    return render_template(
+        'admin_courses.html',
+        selected=course,
+        prerequisites=CourseAdmin.get_prerequisites(course_id),
+        other_courses=[c for c in CourseAdmin.list_courses()
+                       if c.course_id != course_id],
+        sections=SectionAdmin.list_for_course(course_id),
+        instructors=SectionAdmin.instructors(),
+        days=DAYS,
+        grades=GRADES,
+        semester=SEMESTER
+    )
+
+
+@admin_bp.post('/courses/<course_id>/update')
+@login_required('admin')
+def update_course(course_id):
+    f = request.form
+
+    handle_action(
+        lambda: CourseAdmin.update_course(
+            course_id,
+            f.get('title'),
+            f.get('description'),
+            f.get('department'),
+            f.get('credit_hours'),
+            f.get('is_elective') == '1'
+        ),
+        'Course updated.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/delete')
+@login_required('admin')
+def delete_course(course_id):
+    try:
+        CourseAdmin.delete_course(course_id)
+        flash('Course deleted.', 'success')
+        return redirect(url_for('admin.list_courses'))
+    except ValueError as e:
+        flash(str(e), 'danger')
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/prerequisites/add')
+@login_required('admin')
+def add_prerequisite(course_id):
+    f = request.form
+
+    handle_action(
+        lambda: CourseAdmin.add_prerequisite(
+            course_id, f.get('prereq_id'), f.get('min_grade')
+        ),
+        'Prerequisite added.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/prerequisites/<prereq_id>/remove')
+@login_required('admin')
+def remove_prerequisite(course_id, prereq_id):
+    handle_action(
+        lambda: CourseAdmin.remove_prerequisite(course_id, prereq_id),
+        'Prerequisite removed.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/sections/add')
+@login_required('admin')
+def add_section(course_id):
+    f = request.form
+
+    handle_action(
+        lambda: SectionAdmin.add_section(
+            course_id,
+            f.get('instructor_id'),
+            f.get('capacity'),
+            f.get('semester')
+        ),
+        'Section created.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/sections/<int:section_id>/update')
+@login_required('admin')
+def update_section(course_id, section_id):
+    f = request.form
+
+    handle_action(
+        lambda: SectionAdmin.update_section(
+            course_id,
+            section_id,
+            f.get('instructor_id'),
+            f.get('capacity')
+        ),
+        'Section updated.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/sections/<int:section_id>/delete')
+@login_required('admin')
+def delete_section(course_id, section_id):
+    handle_action(
+        lambda: SectionAdmin.delete_section(course_id, section_id),
+        'Section deleted.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/sections/<int:section_id>/meetings/add')
+@login_required('admin')
+def add_meeting(course_id, section_id):
+    f = request.form
+
+    handle_action(
+        lambda: SectionMeeting.add_meeting(
+            course_id,
+            section_id,
+            f.get('day'),
+            f.get('start_time'),
+            f.get('end_time'),
+            f.get('location')
+        ),
+        'Meeting added.'
+    )
+
+    return back(course_id)
+
+
+@admin_bp.post('/courses/<course_id>/meetings/<int:meeting_id>/delete')
+@login_required('admin')
+def delete_meeting(course_id, meeting_id):
+    handle_action(
+        lambda: SectionMeeting.delete_meeting(course_id, meeting_id),
+        'Meeting removed.'
+    )
+
+    return back(course_id)
+
+
