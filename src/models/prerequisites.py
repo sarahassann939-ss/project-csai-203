@@ -6,7 +6,7 @@ GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "F"]
 def meets_min_grade(grade, min_grade):
     if grade not in GRADES:
         return False
-    return GRADES.index(grade) <= GRADES.index(min_grade or 'D-')
+    return GRADES.index(grade) <= GRADES.index(min_grade or 'C-')
 
 
 class Prerequisite:
