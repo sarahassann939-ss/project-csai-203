@@ -58,8 +58,9 @@ CREATE TABLE sections (
     course_id VARCHAR(20) NOT NULL,
     instructor_id INT,
     capacity INT NOT NULL CHECK (capacity >= 0),
-    enrolled_count INT NOT NULL DEFAULT 0 CHECK (enrolled_count <= capacity),
+    enrolled_count INT NOT NULL DEFAULT 0,
     semester VARCHAR(30) NOT NULL,
+    CHECK (enrolled_count <= capacity),
     FOREIGN KEY (course_id) REFERENCES courses(course_id) ON DELETE CASCADE,
     FOREIGN KEY (instructor_id) REFERENCES instructors(instructor_id) ON DELETE SET NULL
 );
