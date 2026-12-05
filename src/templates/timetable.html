@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Weekly Timetable</h2>
+
+{% if timetable %}
+<table>
+  <tr>
+    <th>Day</th>
+    <th>Time</th>
+    <th>Course</th>
+    <th>Location</th>
+  </tr>
+  {% for row in timetable %}
+  <tr>
+    <td>{{ row.day }}</td>
+    <td>{{ row.start_time }} - {{ row.end_time }}</td>
+    <td>{{ row.title }}</td>
+    <td>{{ row.location }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>You have no registered courses.</p>
+{% endif %}
+{% endblock %}
