@@ -1,4 +1,4 @@
-from models.prerequisites import Prerequisite
+from models.prerequisites import Prerequisite, GRADES
 
 
 def query(db, sql, params=()):
@@ -40,6 +40,15 @@ class Section:
         return sections
 
     @staticmethod
+    def listAll(db):
+        """Every section with its course title (admin grade page dropdown)."""
+        return query(db, """
+            SELECT s.section_id, s.course_id, c.title, s.semester
+            FROM sections s
+            JOIN courses c ON c.course_id = s.course_id
+            ORDER BY s.semester, s.course_id, s.section_id""")
+
+    @staticmethod
     def hasAvailableSeat(section):
         return section['enrolled_count'] < section['capacity']
 
@@ -69,7 +78,6 @@ class Enrollment:
 
     @staticmethod
     def alreadyTaken(db, student_id, course_id):
-        # Registered now, or passed before
         return bool(query(db, """
             SELECT e.enrollment_id
             FROM enrollments e JOIN sections s ON s.section_id = e.section_id
@@ -83,6 +91,45 @@ class Enrollment:
         execute(db, """
             INSERT INTO enrollments (student_id, section_id, status)
             VALUES (%s, %s, 'REGISTERED')""", (student_id, section_id))
+
+    @staticmethod
+    def listForSection(db, section_id):
+        """Students of one section who can be graded (not dropped)."""
+        return query(db, """
+            SELECT e.enrollment_id, e.status, e.grade, u.name, u.email
+            FROM enrollments e
+            JOIN users u ON u.user_id = e.student_id
+            WHERE e.section_id = %s AND e.status IN ('REGISTERED', 'COMPLETED')
+            ORDER BY u.name""", (section_id,))
+
+    @staticmethod
+    def setGrade(db, enrollment_id, grade):
+        """Admin saves (or changes) a grade; the enrollment becomes COMPLETED.
+
+        Raises ValueError for an invalid grade, an unknown enrollment or a
+        dropped enrollment. Returns the enrollment row plus 'changed', which is
+        False when the same grade was already saved. The caller commits.
+        """
+        if grade not in GRADES:
+            raise ValueError('Invalid grade.')
+        rows = query(db, """
+            SELECT e.enrollment_id, e.student_id, e.status, e.grade,
+                   s.course_id, c.title
+            FROM enrollments e
+            JOIN sections s ON s.section_id = e.section_id
+            JOIN courses c ON c.course_id = s.course_id
+            WHERE e.enrollment_id = %s""", (enrollment_id,))
+        if not rows:
+            raise ValueError('Enrollment not found.')
+        row = rows[0]
+        if row['status'] == 'DROPPED':
+            raise ValueError('Cannot grade a dropped enrollment.')
+        row['changed'] = not (row['status'] == 'COMPLETED' and row['grade'] == grade)
+        if row['changed']:
+            execute(db, """
+                UPDATE enrollments SET status = 'COMPLETED', grade = %s
+                WHERE enrollment_id = %s""", (grade, enrollment_id))
+        return row
 
     @staticmethod
     def drop(db, student_id, section_id):
