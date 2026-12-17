@@ -3,13 +3,13 @@ from models.course import Course
 
 class CourseSearch:
     @staticmethod
-    def search_courses(keyword, department=None, elective=False):
+    def search_courses(keyword, department=None, elective=None):
         sql_query = ("SELECT DISTINCT c.* FROM courses c "
                      "LEFT JOIN sections s ON s.course_id = c.course_id "
                      "LEFT JOIN instructors i ON i.instructor_id = s.instructor_id "
                      "WHERE (c.title LIKE %s OR c.course_id LIKE %s "
                      "OR c.department LIKE %s OR i.name LIKE %s)")
-        params = [f"%{keyword}%"] * 4
+        params = [f"%{keyword}%"] * 5
         if department:
             sql_query += " AND c.department = %s"
             params.append(department)

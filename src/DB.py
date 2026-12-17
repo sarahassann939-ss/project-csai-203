@@ -6,18 +6,20 @@ def get_db_connection():
         host=Config.DB_HOST,
         user=Config.DB_USER,
         password=Config.DB_PASSWORD,
-        database=Config.DB_NAME
+        database=Config.DB_NAME,
+        port=Config.DB_PORT,
     )
     return connection
 
 def query_all(sql_query, params=None):
     connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
     try:
+        cursor = connection.cursor(dictionary=True)
         cursor.execute(sql_query, params)
         results = cursor.fetchall()
-    finally:
         cursor.close()
+        return results
+    finally:
         connection.close()
  
 
@@ -27,13 +29,11 @@ def query_one(sql_query, params=None):
 
 def execute_query(sql_query, params=None):
     connection = get_db_connection()
-    cursor = connection.cursor()
     try:
+        cursor = connection.cursor()
         cursor.execute(sql_query, params)
         connection.commit()
-    except Exception as e:
-        connection.rollback()
-        raise e
-    finally:
         cursor.close()
+
+    finally:
         connection.close()

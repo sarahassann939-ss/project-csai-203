@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+      MYSQL_DATABASE: ${DB_NAME:-academic_planner}
+      MYSQL_USER: ${DB_USER:-planner}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-planner_pass}
+    volumes:
+      - dbdata:/var/lib/mysql                              
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-env}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-planner}
+      DB_PASSWORD: ${DB_PASSWORD:-planner_pass}
+      DB_NAME: ${DB_NAME:-academic_planner}
+    ports:
+      - "5000:5000"
+
+volumes:
+  dbdata:
