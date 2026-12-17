@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% block content %}
+<style>
+.alert { padding:10px; margin-bottom:15px; border-radius:6px; }
+.alert-success { background:#e3f6e8; color:green; }
+.alert-danger  { background:#fdeaea; color:red; }
+.alert-warning { background:#fff4d6; color:#8a6100; }
+.row-form { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+.row-form select { width:auto; }
+.row-form button { margin-top:0; }
+</style>
+
+<div class="card">
+  <h2>Enter Grades</h2>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="get" action="{{ url_for('admin.grade_entry') }}" class="row-form">
+    <div>
+      <label for="section_id">Section</label>
+      <select id="section_id" name="section_id">
+        <option value="">-- choose a section --</option>
+        {% for s in sections %}
+          <option value="{{ s.section_id }}" {% if selected and s.section_id == selected.section_id %}selected{% endif %}>
+            {{ s.course_id }} - {{ s.title }} (section {{ s.section_id }}, {{ s.semester }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Show students</button>
+  </form>
+
+  {% if selected %}
+    <h3>{{ selected.course_id }} - {{ selected.title }} ({{ selected.semester }})</h3>
+    {% if students %}
+    <table>
+      <thead><tr><th>Student</th><th>Email</th><th>Status</th><th>Grade</th><th></th></tr></thead>
+      <tbody>
+        {% for st in students %}
+        <tr>
+          <td>{{ st.name }}</td>
+          <td>{{ st.email }}</td>
+          <td>{{ st.status }}</td>
+          <td>
+            <select name="grade" form="grade-form-{{ st.enrollment_id }}">
+              {% for g in grades %}
+                <option value="{{ g }}" {% if st.grade == g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td>
+            <form id="grade-form-{{ st.enrollment_id }}" method="post"
+                  action="{{ url_for('admin.save_grade', enrollment_id=st.enrollment_id) }}">
+              <input type="hidden" name="section_id" value="{{ selected.section_id }}">
+              <button type="submit" style="margin-top:0">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No registered students in this section.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

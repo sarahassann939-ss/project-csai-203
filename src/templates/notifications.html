@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<style>
+.note-item { border-top:1px solid #eee; padding:.8rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center; }
+.note-item.unread { background:#fffbe6; padding-left:.6rem; }
+.note-item.unread .msg { font-weight:bold; }
+.note-item form { margin:0; }
+.note-item button { margin-top:0; padding:.4rem .8rem; }
+</style>
+
+<div class="card">
+  <h2>Notifications</h2>
+  {% for n in notifications %}
+    <div class="note-item {% if not n.is_read %}unread{% endif %}">
+      <div>
+        <div class="msg">{{ n.message }}</div>
+        <div class="meta">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</div>
+      </div>
+      {% if not n.is_read %}
+      <form method="post" action="{{ url_for('notifications.mark_read', notification_id=n.notification_id) }}">
+        <button type="submit">Mark as read</button>
+      </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="empty">You have no notifications.</p>
+  {% endfor %}
+</div>
+{% endblock %}

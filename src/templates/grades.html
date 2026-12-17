@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block content %}
+<style>
+.gpa-box { display:flex; gap:1rem; flex-wrap:wrap; margin:1rem 0; }
+.gpa-box div { background:#eef2ff; border-radius:8px; padding:.7rem 1.2rem; }
+.gpa-box strong { font-size:1.4rem; display:block; }
+.inline { display:flex; gap:.6rem; align-items:end; }
+.inline select { width:auto; }
+.inline button { margin-top:0; }
+</style>
+
+<div class="card">
+  <h2>My Grades</h2>
+
+  {% if not semesters %}
+    <p class="empty">No completed courses yet. Grades appear here after the admin enters them.</p>
+  {% else %}
+    <form method="get" action="{{ url_for('grades.view_grades') }}" class="inline">
+      <div>
+        <label for="semester">Semester</label>
+        <select id="semester" name="semester" onchange="this.form.submit()">
+          {% for sem in semesters %}
+            <option value="{{ sem }}" {% if sem == selected %}selected{% endif %}>{{ sem }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <noscript><button type="submit">Show</button></noscript>
+    </form>
+
+    <div class="gpa-box">
+      <div>Semester GPA<strong>{{ '%.2f' % semester_gpa if semester_gpa is not none else 'N/A' }}</strong></div>
+      <div>Cumulative GPA (cGPA)<strong>{{ '%.2f' % cgpa if cgpa is not none else 'N/A' }}</strong></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Grade</th><th>Points</th></tr></thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td>{{ c.course_id }}</td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.credit_hours }}</td>
+          <td>{{ c.grade }}</td>
+          <td>{{ '%.1f' % c.points if c.points is not none else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ url_for('grades.view_transcript') }}">View full transcript</a></p>
+  {% endif %}
+</div>
+{% endblock %}
