@@ -8,6 +8,10 @@ class Course:
         self.department = department
         self.credit_hours = credit_hours
         self.is_elective = is_elective
+
+    @classmethod
+    def _from_row(cls, row):
+        return cls(row['course_id'], row['title'], row['description'], row['department'], row['credit_hours'], row['is_elective'])
     @staticmethod
     def get_course_by_id(course_id):
         row = query_one("SELECT * FROM courses WHERE course_id = %s", (course_id,))

@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, session, abort
 
 from DB import get_db_connection
-from controllers.auth_utils import login_required
+from auth_utils import login_required
 from models.schedule import Schedule
 from models.course import Course
 

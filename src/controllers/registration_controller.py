@@ -1,7 +1,7 @@
 from flask import (Blueprint, render_template, redirect, url_for, session, flash, current_app)
 
 from DB import get_db_connection
-from controllers.auth_utils import login_required
+from auth_utils import login_required
 from models.prerequisites import Prerequisite
 from models.registration_models import Section, Enrollment, CreditHourCalculator
 from models.schedule import Schedule

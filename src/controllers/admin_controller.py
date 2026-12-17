@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 
-from controllers.auth_utils import login_required
+from auth_utils import login_required
 from models.admin import CourseAdmin, SectionAdmin, SectionMeeting, DAYS
 from models.prerequisites import GRADES
 
