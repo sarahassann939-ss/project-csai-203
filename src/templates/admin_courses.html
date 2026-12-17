@@ -1,0 +1,375 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.alert {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+}
+
+.alert-success { background: #e3f6e8; color: green; }
+.alert-danger { background: #fdeaea; color: red; }
+
+.row-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: end;
+}
+
+.row-form label {
+    margin: 0;
+}
+
+.row-form input, .row-form select {
+    width: auto;
+}
+
+.danger { background: #b00020; }
+
+.block { margin-top: 25px; }
+</style>
+
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+
+{% if not selected %}
+
+<div class="card">
+
+    <h2>Course Management</h2>
+
+    <h3>Add Course</h3>
+
+    <form method="post" action="{{ url_for('admin.add_course') }}">
+
+        <label>Code
+            <input type="text" name="course_id" required>
+        </label>
+
+        <label>Title
+            <input type="text" name="title" required>
+        </label>
+
+        <label>Department
+            <input type="text" name="department" required>
+        </label>
+
+        <label>Credit Hours
+            <input type="number" name="credit_hours" min="1" required>
+        </label>
+
+        <label>Description
+            <input type="text" name="description">
+        </label>
+
+        <label>
+            <input type="checkbox" name="is_elective" value="1">
+            Elective
+        </label>
+
+        <button type="submit">Add Course</button>
+
+    </form>
+
+
+    <h3 class="block">All Courses</h3>
+
+    <table>
+        <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Department</th>
+            <th>Credits</th>
+            <th>Elective</th>
+            <th>Action</th>
+        </tr>
+
+        {% for c in courses %}
+        <tr>
+            <td>{{ c.course_id }}</td>
+            <td>{{ c.title }}</td>
+            <td>{{ c.department }}</td>
+            <td>{{ c.credit_hours }}</td>
+            <td>{{ 'Yes' if c.is_elective else 'No' }}</td>
+            <td>
+                <a href="{{ url_for('admin.manage_course', course_id=c.course_id) }}">
+                    Manage
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+
+{% else %}
+
+<div class="card">
+
+    <a href="{{ url_for('admin.list_courses') }}">Back to courses</a>
+
+    <h2>{{ selected.course_id }} - {{ selected.title }}</h2>
+
+
+    <h3>Course Information</h3>
+
+    <form method="post"
+          action="{{ url_for('admin.update_course', course_id=selected.course_id) }}">
+
+        <label>Title
+            <input type="text" name="title" value="{{ selected.title }}" required>
+        </label>
+
+        <label>Department
+            <input type="text" name="department" value="{{ selected.department }}" required>
+        </label>
+
+        <label>Credit Hours
+            <input type="number" name="credit_hours" value="{{ selected.credit_hours }}" min="1" required>
+        </label>
+
+        <label>Description
+            <input type="text" name="description" value="{{ selected.description or '' }}">
+        </label>
+
+        <label>
+            <input type="checkbox" name="is_elective" value="1"
+            {% if selected.is_elective %}checked{% endif %}>
+            Elective
+        </label>
+
+        <button type="submit">Save</button>
+
+    </form>
+
+
+
+    <form method="post"
+          action="{{ url_for('admin.delete_course', course_id=selected.course_id) }}">
+
+        <button type="submit" class="danger">Delete Course</button>
+
+    </form>
+
+
+   
+    <h3 class="block">Prerequisites</h3>
+
+    {% if prerequisites %}
+
+    <table>
+        <tr>
+            <th>Course</th>
+            <th>Minimum Grade</th>
+            <th>Action</th>
+        </tr>
+
+        {% for p in prerequisites %}
+        <tr>
+            <td>{{ p.prereq_id }} - {{ p.title }}</td>
+            <td>{{ p.min_grade }}</td>
+            <td>
+                <form method="post"
+                      action="{{ url_for('admin.remove_prerequisite', course_id=selected.course_id, prereq_id=p.prereq_id) }}">
+
+                    <button type="submit" class="danger">Remove</button>
+
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+        <p>No prerequisites.</p>
+    {% endif %}
+
+
+    <form method="post"
+          action="{{ url_for('admin.add_prerequisite', course_id=selected.course_id) }}">
+
+        <label>Course
+            <select name="prereq_id">
+                {% for c in other_courses %}
+                <option value="{{ c.course_id }}">
+                    {{ c.course_id }} - {{ c.title }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Minimum Grade
+            <select name="min_grade">
+                {% for g in grades %}
+                <option value="{{ g }}" {% if g == 'C-' %}selected{% endif %}>
+                    {{ g }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button type="submit">Add Prerequisite</button>
+
+    </form>
+
+
+    
+    <h3 class="block">Sections</h3>
+
+    {% for sec in sections %}
+
+    <div class="course">
+
+        <h4>Section {{ sec.section_id }} - {{ sec.semester }}</h4>
+
+        <p>{{ sec.enrolled_count }} students enrolled</p>
+
+
+        <!-- Update Section -->
+        <form method="post"
+              action="{{ url_for('admin.update_section', course_id=selected.course_id, section_id=sec.section_id) }}">
+
+            <label>Instructor
+                <select name="instructor_id">
+
+                    <option value="none">None</option>
+
+                    {% for ins in instructors %}
+                    <option value="{{ ins.instructor_id }}"
+                    {% if sec.instructor_id == ins.instructor_id %}selected{% endif %}>
+                        {{ ins.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </label>
+
+            <label>Capacity
+                <input type="number" name="capacity" value="{{ sec.capacity }}" min="1" required>
+            </label>
+
+            <button type="submit">Save</button>
+
+        </form>
+
+
+        <!-- Meetings -->
+        <h4>Meetings</h4>
+
+        <table>
+            <tr>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Action</th>
+            </tr>
+
+            {% for m in sec.meetings %}
+            <tr>
+                <td>{{ m.day }}</td>
+                <td>{{ m.start_time }} - {{ m.end_time }}</td>
+                <td>{{ m.location }}</td>
+
+                <td>
+                    <form method="post"
+                          action="{{ url_for('admin.delete_meeting', course_id=selected.course_id, meeting_id=m.meeting_id) }}">
+
+                        <button type="submit" class="danger">Remove</button>
+
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+
+        <form method="post"
+              action="{{ url_for('admin.add_meeting', course_id=selected.course_id, section_id=sec.section_id) }}">
+
+            <label>Day
+                <select name="day">
+                    {% for d in days %}
+                    <option>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Start
+                <input type="time" name="start_time" required>
+            </label>
+
+            <label>End
+                <input type="time" name="end_time" required>
+            </label>
+
+            <label>Location
+                <input type="text" name="location">
+            </label>
+
+            <button type="submit">Add Meeting</button>
+
+        </form>
+
+
+       
+        <form method="post"
+              action="{{ url_for('admin.delete_section', course_id=selected.course_id, section_id=sec.section_id) }}">
+
+            <button type="submit" class="danger">Delete Section</button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+        <p>No sections yet.</p>
+    {% endfor %}
+
+
+    <h3 class="block">Create a Section</h3>
+
+    <form method="post"
+          action="{{ url_for('admin.add_section', course_id=selected.course_id) }}">
+
+        <label>Semester
+            <input type="text" name="semester" value="{{ semester }}" required>
+        </label>
+
+        <label>Instructor
+            <select name="instructor_id">
+                <option value="none">None</option>
+
+                {% for ins in instructors %}
+                <option value="{{ ins.instructor_id }}">
+                    {{ ins.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Capacity
+            <input type="number" name="capacity" min="1" required>
+        </label>
+
+        <button type="submit">Create Section</button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
