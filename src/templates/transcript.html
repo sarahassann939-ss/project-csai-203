@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% block content %}
+<style>
+.block { margin-top:1.5rem; }
+.block h3 { margin-bottom:.3rem; }
+.sem-gpa { color:#444; margin:.3rem 0 .6rem; }
+.retaken td { color:#888; text-decoration:line-through; }
+.note { color:#666; font-size:.8rem; }
+.summary { background:#eef2ff; border-radius:8px; padding:.8rem 1.2rem; margin-top:1.5rem; }
+.print-btn { margin-top:0; }
+@media print {
+  .navbar, footer, .print-btn { display:none; }
+  body { background:#fff; }
+  .card { box-shadow:none; }
+}
+</style>
+
+<div class="card">
+  <h2>Academic Transcript</h2>
+  <p class="meta">{{ session['name'] }}</p>
+
+  {% if not blocks %}
+    <p class="empty">No completed courses yet.</p>
+  {% else %}
+    {% for b in blocks %}
+    <div class="block">
+      <h3>{{ b.semester }}</h3>
+      <table>
+        <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Grade</th></tr></thead>
+        <tbody>
+          {% for c in b.courses %}
+          <tr {% if c.retaken %}class="retaken"{% endif %}>
+            <td>{{ c.course_id }}</td>
+            <td>{{ c.title }}{% if c.retaken %} <span class="note">(retaken later, not in cGPA)</span>{% endif %}</td>
+            <td>{{ c.credit_hours }}</td>
+            <td>{{ c.grade }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="sem-gpa">Semester hours: {{ b.hours }} &nbsp;|&nbsp;
+        Semester GPA: <strong>{{ '%.2f' % b.gpa if b.gpa is not none else 'N/A' }}</strong></p>
+    </div>
+    {% endfor %}
+
+    <div class="summary">
+      <p>Cumulative GPA (cGPA): <strong>{{ '%.2f' % cgpa if cgpa is not none else 'N/A' }}</strong></p>
+      <p>Total credit hours earned: <strong>{{ total_hours }}</strong></p>
+    </div>
+
+    <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  {% endif %}
+</div>
+{% endblock %}
