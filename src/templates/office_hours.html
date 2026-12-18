@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<div class="card">
+  <h2>Instructor Office Hours</h2>
+  {% if instructors %}
+  <table>
+    <tr><th>Instructor</th><th>Email</th><th>Office hours</th><th>Location</th></tr>
+    {% for i in instructors %}
+    <tr>
+      <td>{{ i.name }}</td>
+      <td><a href="mailto:{{ i.email }}">{{ i.email }}</a></td>
+      <td>{{ i.office_hours or 'Not set' }}</td>
+      <td>{{ i.office_location or 'Not set' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">No instructors found.</p>
+  {% endif %}
+</div>
+{% endblock %}

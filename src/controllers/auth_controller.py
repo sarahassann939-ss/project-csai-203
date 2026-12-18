@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session
-from repositories.repository_factory import RepositoryFactory
+from models.user import User
 from auth_utils import login_required
 
 
@@ -16,7 +16,7 @@ def login():
     if request.method == 'POST':
         email = request.form.get('email', '')
         password = request.form.get('password', '')
-        user = RepositoryFactory.get_repository('user').get_by_email(email)
+        user = User.authenticate(email, password)
         if user and user.verify_password(password):
             session.clear()
             session['user_id'] = user.user_id
@@ -30,7 +30,7 @@ def login():
 @auth_blueprint.route('/dashboard')
 @login_required()
 def dashboard():
-    user = RepositoryFactory.get_repository('user').get_by_id(session['user_id'])
+    user = User.get_user_by_id(session['user_id'])
 
 @auth_blueprint.route('/logout')
 def logout():
