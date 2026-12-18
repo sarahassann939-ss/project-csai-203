@@ -1,0 +1,138 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Multiple Schedule Generator</h2>
+
+<p>
+    Select the courses you want to include.
+    The system will show possible timetables without time conflicts.
+</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+        {{ message }}
+    </div>
+  {% endfor %}
+{% endwith %}
+
+<form method="POST"
+      action="{{ url_for('schedule.generate_schedules') }}">
+
+  <fieldset>
+
+    <legend>Choose courses (maximum 6)</legend>
+
+    {% for course in courses %}
+
+      <label style="display:block; margin:8px 0;">
+
+        <input type="checkbox"
+               name="course_ids"
+               value="{{ course.course_id }}"
+               {% if course.course_id in selected %}checked{% endif %}>
+
+        {{ course.course_id }} - {{ course.title }}
+
+      </label>
+
+    {% endfor %}
+
+  </fieldset>
+
+  <button type="submit">
+      Generate Timetables
+  </button>
+
+</form>
+
+
+{% if timetables %}
+
+  <h3>Possible Timetables</h3>
+
+  {% for timetable in timetables %}
+
+    <section class="panel" style="margin-top:16px;">
+
+      <h4>Option {{ loop.index }}</h4>
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Section</th>
+            <th>Day</th>
+            <th>Time</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for section in timetable %}
+
+            {% for meeting in section.meetings %}
+
+              <tr>
+
+                <td>{{ section.course_id }}</td>
+
+                <td>{{ section.section_id }}</td>
+
+                <td>{{ meeting.day }}</td>
+
+                <td>
+                    {{ meeting.start_time|hhmm }}
+                    -
+                    {{ meeting.end_time|hhmm }}
+                </td>
+
+                <td>{{ meeting.location or 'TBA' }}</td>
+
+              </tr>
+
+            {% else %}
+
+              <tr>
+                <td>{{ section.course_id }}</td>
+                <td>{{ section.section_id }}</td>
+                <td colspan="3">No meeting information</td>
+              </tr>
+
+            {% endfor %}
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+
+      <form method="POST"
+            action="{{ url_for('schedule.save_schedule') }}">
+
+        {% for section in timetable %}
+
+          <input type="hidden"
+                 name="section_ids"
+                 value="{{ section.section_id }}">
+
+        {% endfor %}
+
+        <button type="submit">
+            Save this timetable
+        </button>
+
+      </form>
+
+    </section>
+
+  {% endfor %}
+
+{% endif %}
+
+{% endblock %}
