@@ -3,7 +3,7 @@ USE academic_planner;
 
 INSERT INTO users (user_id, name, email, password_hash, role) VALUES
 (1, 'Admin', 'admin@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$FZ4OljTQk0LIDDNF$d39d7ec44128e94a700137a4ea35719727a45f0330fbe8dd2276c42cae2196ec', 'admin'),
-(2, 'Nour Walid', 's-nour.walid@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$6GrxMTZfBT0DybHd$1ece319e43cd1db565a176529fe5ab958acfef409083591ac2e9b15b8dfabe99', 'student'),
+(2, 'Nour Walid', 's-nour.hegab@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$6GrxMTZfBT0DybHd$1ece319e43cd1db565a176529fe5ab958acfef409083591ac2e9b15b8dfabe99', 'student'),
 (3, 'Malak Elsharkawy', 's-malak.elsharkawy@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$WC69E6HgG3quQEps$3c48871640d6a49995b22ded5a16f5f61f7d5354ab4d2948c056647d8964214b', 'student'),
 (4, 'Sara Hassan', 's-sara.mansour@zewailcity.edu.eg', 'pbkdf2:sha256:1000000$Jx22Tq0wMvrnTGBu$a43b9f5c1bf876ee8aeda5ada50121eff08245788b2a12ec0b94bde4cff80534', 'student');
 
@@ -34,14 +34,14 @@ INSERT INTO courses (course_id, title, description, department, credit_hours, is
 ('CSAI 151', 'Object-Oriented Programming', 'Classes, inheritance, polymorphism, and OOP design.', 'CSAI', 3, FALSE),
 ('MATH 103', 'Calculus for Computational Sciences', 'Limits, differentiation, integration, and series.', 'Math and Basic Science', 3, FALSE),
 ('PHYS 103', 'Physics 1', 'Classical mechanics, kinematics, and thermodynamics.', 'Math and Basic Science', 3, FALSE),
-('SCH 163', 'Sustainability, Social and Ethical Issues in Computing', 'Ethics, sustainability, and professional responsibility.', 'General Education', 2, FALSE),
+('SCH 163', 'Sustainability, Social and Ethical Issues in Computing', 'Ethics, sustainability, and professional responsibility.', 'General Education', 2, TRUE),
 
 ('CSAI 201', 'Data Structures', 'Linear and non-linear data structures, trees, graphs, and complexity.', 'CSAI', 3, FALSE),
 ('CSAI 202', 'Introduction to Database Systems', 'Relational modeling, SQL, normalization, and transactions.', 'CSAI', 3, FALSE),
 ('CSAI 203', 'Introduction to Software Engineering', 'SDLC, SRS, UML modeling, MVC architecture, and testing.', 'CSAI', 3, FALSE),
 ('MATH 105', 'Probability and Statistics', 'Probability distributions, random variables, and statistical inference.', 'Math and Basic Science', 3, FALSE),
 ('PHYS 104', 'Physics 2', 'Electricity, magnetism, circuits, and electromagnetic waves.', 'Math and Basic Science', 3, FALSE),
-('SCH 261', 'Engineering Project Management', 'Project planning, scheduling, budgeting, and risk management.', 'General Education', 2, FALSE);
+('SCH 261', 'Engineering Project Management', 'Project planning, scheduling, budgeting, and risk management.', 'General Education', 2, TRUE);
 
 
 INSERT INTO prerequisites (course_id, prereq_id, min_grade) VALUES
@@ -104,8 +104,15 @@ INSERT INTO section_meetings (section_id, day, start_time, end_time, location) V
 INSERT INTO enrollments (student_id, section_id, status, grade) VALUES
 (2, 101, 'COMPLETED', 'A'),
 (2, 102, 'COMPLETED', 'B+'),
-(2, 103, 'COMPLETED', 'A-'),
+(2, 103, 'COMPLETED', 'F'),
 (2, 104, 'COMPLETED', 'C-'),
 
-(4, 101, 'COMPLETED', 'F'),
-(4, 102, 'COMPLETED', 'B');
+(3, 101, 'COMPLETED', 'B'),
+(3, 102, 'COMPLETED', 'C+'),
+(3, 103, 'COMPLETED', 'B-'),
+(3, 104, 'COMPLETED', 'A'),
+
+(4, 101, 'COMPLETED', 'B-'),
+(4, 102, 'COMPLETED', 'B'),
+(4, 103, 'COMPLETED', 'C+'),
+(4, 104, 'COMPLETED', 'B+');
