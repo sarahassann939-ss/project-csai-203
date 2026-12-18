@@ -9,8 +9,8 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-planner_pass}
     volumes:
       - dbdata:/var/lib/mysql                              
-      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ../data/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../data/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
