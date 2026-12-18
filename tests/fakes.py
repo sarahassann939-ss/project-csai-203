@@ -1,10 +1,3 @@
-"""Small fake database used by the unit tests (Lab 9 style: mock the data layer).
-
-FakeDB records every SQL statement and returns canned answers, so the tests run
-without MySQL. Each call to cursor.execute() consumes the next canned answer:
-  - a list  -> the rows returned by fetchall() (SELECT)
-  - an int  -> the rowcount of an INSERT/UPDATE
-"""
 from unittest.mock import patch
 
 import pytest
@@ -53,12 +46,10 @@ class FakeDB:
 
 
 def flashes(test_client):
-    """The (category, message) flash messages waiting in the session."""
     with test_client.session_transaction() as s:
         return list(s.get("_flashes", []))
 
 
-# Nour's completed courses from data/seed.sql (two semesters).
 NOUR_COURSES = [
     {"enrollment_id": 1, "course_id": "CSAI 151", "title": "Object-Oriented Programming",
      "credit_hours": 3, "semester": "Spring 2026", "grade": "A"},

@@ -1,8 +1,7 @@
-"""FR20 - grade entry by the admin creates a notification for the student."""
 from datetime import datetime
 from unittest.mock import patch
 
-from fakes import FakeDB, flashes, no_badge_db      # noqa: F401  (fixture)
+from fakes import FakeDB, flashes, no_badge_db
 from models.notification import Notification
 
 ENROLLMENT = {"enrollment_id": 5, "student_id": 2, "status": "REGISTERED", "grade": None,
@@ -29,9 +28,9 @@ def test_unread_count():
 
 
 def test_mark_read_works_only_for_the_owner():
-    others = FakeDB([[]])                      # SELECT finds nothing for this student
+    others = FakeDB([[]])
     assert Notification.markRead(others, 9, 2) is False
-    assert len(others.executed) == 1           # no UPDATE was sent
+    assert len(others.executed) == 1
 
     mine = FakeDB([[{"notification_id": 9}], 1])
     assert Notification.markRead(mine, 9, 2) is True
@@ -39,12 +38,12 @@ def test_mark_read_works_only_for_the_owner():
 
 
 def test_saving_a_grade_creates_one_notification(admin_client):
-    db = FakeDB([[dict(ENROLLMENT)], 1, 1])    # SELECT enrollment, UPDATE, INSERT
+    db = FakeDB([[dict(ENROLLMENT)], 1, 1])
     with patch("controllers.admin_controller.get_db_connection", return_value=db):
         response = admin_client.post("/admin/grades/5", data={"grade": "A", "section_id": "1"})
     assert response.status_code == 302
     inserts = [e for e in db.executed if e[0].startswith("INSERT INTO notifications")]
-    assert len(inserts) == 1 and inserts[0][1][0] == 2          # student 2 is notified
+    assert len(inserts) == 1 and inserts[0][1][0] == 2
     assert "added" in inserts[0][1][2] and db.commits == 1
 
 

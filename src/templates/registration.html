@@ -1,23 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Course Registration - Academic Planner</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='registration.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="logo">Academic Planner</div>
-        <div class="nav-links">
-            <a href="/courses">Courses</a>
-            <a href="/registration" class="active">Register</a>
-            <a href="/schedule">Schedule</a>
-            <a href="/logout">Logout</a>
-        </div>
-        <div class="user-info">{{ session.get('name', 'Student') }}</div>
-    </nav>
-
-    <main class="container">
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='registration.css') }}">{% endblock %}
+{% block content %}
+<div class="registration">
         <div class="header-bar">
             <h2>Semester: Fall 2026</h2>
             <div class="credit-badge">Credit Hours: <strong>{{ total }} / 18</strong></div>
@@ -35,7 +19,6 @@
             <div class="alert alert-warning">{{ warning }}</div>
         {% endif %}
 
-        <!-- Registered Courses Section -->
         <section class="panel">
             <h3>My Registered Courses</h3>
             {% if registered %}
@@ -68,7 +51,6 @@
             {% endif %}
         </section>
 
-        <!-- Available Sections List -->
         <section class="panel">
             <h3>Available Course Sections</h3>
             {% for sec in sections %}
@@ -83,7 +65,7 @@
                     <p>
                         <strong>Instructor:</strong> {{ sec.instructor or 'TBA' }} |
                         <strong>Time:</strong> {% for m in sec.times %}
-                            {{ m.day }} {{ (m.start_time|string)[:-3] }}-{{ (m.end_time|string)[:-3] }}{% if not loop.last %}, {% endif %}
+                            {{ m.day }} {{ m.start_time|hhmm }}-{{ m.end_time|hhmm }}{% if not loop.last %}, {% endif %}
                         {% else %}
                             TBA
                         {% endfor %}
@@ -112,6 +94,5 @@
             </div>
             {% endfor %}
         </section>
-    </main>
-</body>
-</html>
+</div>
+{% endblock %}

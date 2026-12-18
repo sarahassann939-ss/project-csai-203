@@ -2,7 +2,6 @@ from DB import query_all
 GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "F"]
 
 
-
 def meets_min_grade(grade, min_grade):
     if not min_grade:
         return grade is not None and grade != "F"
@@ -20,22 +19,32 @@ class Prerequisite:
             "WHERE p.course_id = %s ORDER BY p.prereq_id", (course_id,))
 
     @staticmethod
-    def check_prerequisites(student_id, course_id):
-        prerequisites = Prerequisite.get_prerequisites(course_id)
-        if not prerequisites:
-            return True
+    def get_prerequisites(course_id):
+        return Prerequisite.get_prerequisite_details(course_id)
 
-        completed_courses = query_all(
+    @staticmethod
+    def get_missing(student_id, course_id):
+        prerequisites = Prerequisite.get_prerequisite_details(course_id)
+        if not prerequisites:
+            return []
+        completed = query_all(
             "SELECT s.course_id, e.grade FROM enrollments e "
             "JOIN sections s ON e.section_id = s.section_id "
             "WHERE e.student_id = %s AND e.status = 'COMPLETED'", (student_id,))
-        completed_dict = {row['course_id']: row['grade'] for row in completed_courses}
+        best = {}
+        for row in completed:
+            grade = row['grade']
+            if grade not in GRADES:
+                continue
+            old = best.get(row['course_id'])
+            if old is None or GRADES.index(grade) < GRADES.index(old):
+                best[row['course_id']] = grade
+        return [p['prereq_id'] for p in prerequisites
+                if not meets_min_grade(best.get(p['prereq_id']), p['min_grade'])]
 
-        for prereq_course_id, min_grade in prerequisites:
-            if prereq_course_id not in completed_dict or \
-                    not min_grade(completed_dict[prereq_course_id], min_grade):
-                return False
-        return True
+    @staticmethod
+    def check_prerequisites(student_id, course_id):
+        return not Prerequisite.get_missing(student_id, course_id)
 
     @staticmethod
     def is_satisfied(student_id, course_id):

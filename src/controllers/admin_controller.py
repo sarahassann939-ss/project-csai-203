@@ -1,8 +1,11 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 
+from DB import get_db_connection
 from auth_utils import login_required
 from models.admin import CourseAdmin, SectionAdmin, SectionMeeting, DAYS
+from models.notification import Notification
 from models.prerequisites import GRADES
+from models.registration_models import Enrollment, Section
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -206,3 +209,53 @@ def delete_meeting(course_id, meeting_id):
     return back(course_id)
 
 
+@admin_bp.get('/grades')
+@login_required('admin')
+def grade_entry():
+    """Admin picks a section and sees its students with a grade box each."""
+    db = get_db_connection()
+    try:
+        sections = Section.listAll(db)
+        selected = None
+        students = []
+        section_id = request.args.get('section_id', type=int)
+        if section_id:
+            selected = next((s for s in sections if s['section_id'] == section_id), None)
+            if selected is None:
+                abort(404)
+            students = Enrollment.listForSection(db, section_id)
+    finally:
+        db.close()
+    return render_template('admin_grades.html', sections=sections, selected=selected,
+                           students=students, grades=GRADES)
+
+
+@admin_bp.post('/grades/<int:enrollment_id>')
+@login_required('admin')
+def save_grade(enrollment_id):
+    """Save one grade and notify the student in the SAME transaction (FR20)."""
+    db = get_db_connection()
+    try:
+        row = Enrollment.setGrade(db, enrollment_id, request.form.get('grade'))
+        if row['changed']:
+            was_graded = row['status'] == 'COMPLETED'
+            Notification.create(
+                db, row['student_id'], row['course_id'],
+                Notification.gradeMessage(row['course_id'], row['title'],
+                                          request.form.get('grade'), was_graded))
+            db.commit()
+            flash('Grade saved. The student was notified.', 'success')
+        else:
+            flash('This grade was already saved. No notification was sent.', 'warning')
+    except ValueError as e:
+        db.rollback()
+        flash(str(e), 'danger')
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+    section_id = request.form.get('section_id', type=int)
+    if section_id:
+        return redirect(url_for('admin.grade_entry', section_id=section_id))
+    return redirect(url_for('admin.grade_entry'))

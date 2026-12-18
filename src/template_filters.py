@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-def hhmm(vaue):
+def hhmm(value):
     if value is None:
         return ""
     if isinstance(value, timedelta):

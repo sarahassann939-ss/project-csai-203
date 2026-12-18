@@ -1,12 +1,14 @@
 from flask import Flask, render_template, jsonify
 from config import Config
-from template_filters import register_filters 
+from template_filters import register_filters
 from controllers.course_controller import course_blueprint
-from controllers.registration_controller import registration_blueprint 
+from controllers.registration_controller import registration_blueprint
 from controllers.schedule_controller import schedule_bp
 from controllers.auth_controller import auth_blueprint
 from controllers.admin_controller import admin_bp
 from controllers.student_services_controller import services_blueprint
+from controllers.grade_controller import grade_blueprint
+from controllers.notification_controller import notification_blueprint
 
 
 
@@ -20,6 +22,8 @@ app.register_blueprint(course_blueprint)
 app.register_blueprint(services_blueprint)
 app.register_blueprint(admin_bp)
 app.register_blueprint(schedule_bp)
+app.register_blueprint(grade_blueprint)
+app.register_blueprint(notification_blueprint)
 @app.errorhandler(403)
 def forbidden(e):
     return render_template('error.html', message="You do not have permission to access this resource"), 403

@@ -11,7 +11,7 @@ course_blueprint = Blueprint('course', __name__)
 def list_courses():
     keyword = request.args.get('keyword', '')
     department = request.args.get('department', None)
-    elective = True if request.args.get('elective') == '1' else None
+    elective = True if request.args.get('electives') == '1' else None
     results = CourseSearch.search_courses(keyword, department, elective)
     return render_template('course_list.html', courses=results, keyword=keyword, department=department, elective=bool(elective),departments=Course.get_department())
 
@@ -20,7 +20,7 @@ def list_courses():
 def electives():
     return render_template('course_list.html', courses=Course.get_electives(), keyword='', department=None, elective=True, departments=Course.get_department())
 
-@course_blueprint.route('/courses/<int:course_id>')
+@course_blueprint.route('/courses/<course_id>')
 @login_required()
 def course_detail(course_id):
     course = Course.get_course_by_id(course_id)

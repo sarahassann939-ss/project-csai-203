@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, session, abort
 
 from DB import get_db_connection
-from controllers.auth_utils import login_required
+from auth_utils import login_required
 from models.notification import Notification
 
 notification_blueprint = Blueprint('notifications', __name__)
@@ -9,7 +9,6 @@ notification_blueprint = Blueprint('notifications', __name__)
 
 @notification_blueprint.app_context_processor
 def inject_unread_count():
-    """Makes `unread_count` available in EVERY template (the badge in the navbar)."""
     if session.get('user_role') != 'student':
         return {}
     try:
@@ -19,7 +18,6 @@ def inject_unread_count():
         finally:
             db.close()
     except Exception:
-        # A problem with the badge must never break the page the user asked for.
         return {'unread_count': 0}
 
 
@@ -44,5 +42,5 @@ def mark_read(notification_id):
     finally:
         db.close()
     if not found:
-        abort(404)          # not yours or does not exist: do not reveal which
+        abort(404)
     return redirect(url_for('notifications.view_notifications'))
