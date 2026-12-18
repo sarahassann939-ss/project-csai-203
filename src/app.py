@@ -9,6 +9,7 @@ from controllers.admin_controller import admin_bp
 from controllers.student_services_controller import services_blueprint
 from controllers.grade_controller import grade_blueprint
 from controllers.notification_controller import notification_blueprint
+from controllers.attendance_controller import attendance_bp
 
 
 
@@ -24,6 +25,7 @@ app.register_blueprint(admin_bp)
 app.register_blueprint(schedule_bp)
 app.register_blueprint(grade_blueprint)
 app.register_blueprint(notification_blueprint)
+app.register_blueprint(attendance_bp)
 @app.errorhandler(403)
 def forbidden(e):
     return render_template('error.html', message="You do not have permission to access this resource"), 403
