@@ -3,7 +3,10 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Course Prerequisite Checker</title>
+        <title>Course Planner</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     </head>
     <body>
@@ -16,15 +19,17 @@
                  {% if session.user_role == 'student' %}
                 <a href="{{ url_for('registration.view_registration') }}">Register</a>
                 <a href="{{ url_for('schedule.view_timetable') }}">Schedule</a>
+                <a href="{{ url_for('servvices.advisor') }}">My Advisor</a>
                 {% elif session.user_role == 'admin' %}
                 <a href="{{ url_for('admin.list_courses') }}">Manage Courses</a>
                 {% endif %}
+                <a href="{{ url_for('services.office_hours') }}">Office Hours</a>
             </div>
             <div class="user">{{ session['name'] }} · <a href="{{ url_for('auth.logout') }}">Logout</a></div>
             {% endif %}
         </nav>
         <main>{% block content %}{% endblock %}</main>
-        <footer>CSAI 203 · Fall 2026</footer>
+        <footer>Zewail City Course Planner · 2026</footer>
     </body>
 </html>
 

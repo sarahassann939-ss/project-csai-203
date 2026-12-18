@@ -1,14 +1,15 @@
 {% extends "base.html" %}{% block content %}
 <div class="card">
   <form method="get" action="{{ url_for('course.list_courses') }}" class="search">
-    <input type="text" name="q" value="enter keyword" placeholder="Search by name, code, department or instructor">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="Search by name, code, department or instructor">
     <select name="department">
       <option value="">All departments</option>
       {% for d in departments %}
       <option value="{{ d }}" {% if d == department %}selected{% endif %}>{{ d }}</option>
       {% endfor %}
     </select>
-    <label class="inline"><input type="checkbox" name="electives" value="1" > Electives only</label>
+    <label class="inline"><input type="checkbox" name="electives" value="1" > {% if elective %} checked {% endif %} Electives only</label>
+    <button type="submit">Search</button>
   </form>
 
   {% if courses %}
