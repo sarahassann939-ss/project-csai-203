@@ -9,4 +9,5 @@ class Config:
     DB_PASSWORD = os.getenv('DB_PASSWORD', '')
     DB_NAME = os.getenv('DB_NAME', 'academic_planner')
     DB_PORT = int(os.getenv('DB_PORT', 3306))
+    REGISTRATION_OPEN = os.getenv('REGISTRATION_OPEN', 'true').lower() == 'true'
     DEBUG = os.getenv('FLASK_DEBUG', '0') == '1'
