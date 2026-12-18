@@ -9,7 +9,7 @@ class CourseSearch:
                      "LEFT JOIN instructors i ON i.instructor_id = s.instructor_id "
                      "WHERE (c.title LIKE %s OR c.course_id LIKE %s "
                      "OR c.department LIKE %s OR i.name LIKE %s)")
-        params = [f"%{keyword}%"] * 5
+        params = [f"%{keyword}%"] * 4
         if department:
             sql_query += " AND c.department = %s"
             params.append(department)

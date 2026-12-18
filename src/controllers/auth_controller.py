@@ -31,6 +31,8 @@ def login():
 @login_required()
 def dashboard():
     user = User.get_user_by_id(session['user_id'])
+    return render_template('dashboard.html', user=user)
+
 
 @auth_blueprint.route('/logout')
 def logout():

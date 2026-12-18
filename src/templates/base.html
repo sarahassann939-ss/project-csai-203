@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        {% block head %}{% endblock %}
     </head>
     <body>
         <nav class="navbar">
@@ -16,12 +17,16 @@
             <div class="links">
                 <a href="{{ url_for('course.list_courses') }}">Courses</a>
                 <a href="{{ url_for('course.electives') }}">Electives</a>
-                 {% if session.user_role == 'student' %}
+                {% if session.user_role == 'student' %}
                 <a href="{{ url_for('registration.view_registration') }}">Register</a>
                 <a href="{{ url_for('schedule.view_timetable') }}">Schedule</a>
-                <a href="{{ url_for('servvices.advisor') }}">My Advisor</a>
+                <a href="{{ url_for('grades.view_grades') }}">Grades</a>
+                <a href="{{ url_for('grades.view_transcript') }}">Transcript</a>
+                <a href="{{ url_for('notifications.view_notifications') }}">Notifications{% if unread_count %} <span class="badge">{{ unread_count }}</span>{% endif %}</a>
+                <a href="{{ url_for('services.advisor') }}">My Advisor</a>
                 {% elif session.user_role == 'admin' %}
                 <a href="{{ url_for('admin.list_courses') }}">Manage Courses</a>
+                <a href="{{ url_for('admin.grade_entry') }}">Enter Grades</a>
                 {% endif %}
                 <a href="{{ url_for('services.office_hours') }}">Office Hours</a>
             </div>
@@ -32,5 +37,3 @@
         <footer>Zewail City Course Planner · 2026</footer>
     </body>
 </html>
-
-

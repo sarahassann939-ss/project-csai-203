@@ -17,7 +17,9 @@ h3 a:hover{text-decoration:underline}
 
 .navbar{display:flex;gap:1rem;align-items:center;background:#fff4;border-bottom:3px solid var(--main);padding:.8rem 1.5rem}
 .navbar .logo{font-size:1.2rem;margin-right:auto}
+.navbar .links{display:flex;flex-wrap:wrap;gap:.2rem}
 .navbar a{color:var(--text);text-decoration:none;margin-right:1rem}
+.badge{background:#b00020;color:#fff;border-radius:10px;padding:0 .45rem;font-size:.75rem;font-weight:900}
 .navbar a:hover{color:var(--secondary);text-decoration:underline}
 main{max-width:900px;margin:1.5rem auto;padding:0 1rem}
 .card{background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 1px 3px #0003}
@@ -48,3 +50,8 @@ td{font-weight:400}
 footer{text-align:center;padding:1.5rem;font-size:.9rem}
 .inline{display:flex;align-items:center;gap:.3rem;white-space:nowrap}
 @media(max-width:700px){.search{grid-template-columns:1fr}}
+
+.alert{padding:.7rem 1rem;margin-bottom:1rem;border-radius:6px}
+.alert-success{background:#e3f6e8;color:#14532d}
+.alert-danger{background:#fdeaea;color:#b00020}
+.alert-warning{background:#fff4d6;color:#8a6100}

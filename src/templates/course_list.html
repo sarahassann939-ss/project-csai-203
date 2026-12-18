@@ -8,7 +8,7 @@
       <option value="{{ d }}" {% if d == department %}selected{% endif %}>{{ d }}</option>
       {% endfor %}
     </select>
-    <label class="inline"><input type="checkbox" name="electives" value="1" > {% if elective %} checked {% endif %} Electives only</label>
+    <label class="inline"><input type="checkbox" name="electives" value="1" {% if elective %}checked{% endif %}> Electives only</label>
     <button type="submit">Search</button>
   </form>
 
@@ -24,5 +24,5 @@
   {% else %}
   <p class="empty">No courses found.</p>
 {% endif %}
-
+</div>
 {% endblock %}

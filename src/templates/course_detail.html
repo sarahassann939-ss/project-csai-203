@@ -1,15 +1,15 @@
 {% extends "base.html" %}{% block content %}
 <div class="card">
   <h2>{{ course.course_id }} – {{ course.title }}</h2>
-  <p class="meta">Credits: {{ course.credit_hours }} | Department: {{ course.department }} {% if course.is_elective %}<span class="tag">Elective</span> { % endif %}</p>
+  <p class="meta">Credits: {{ course.credit_hours }} | Department: {{ course.department }} {% if course.is_elective %}<span class="tag">Elective</span>{% endif %}</p>
   <p>{{ course.description }}</p>
 
   <h3>Prerequisites</h3>
   {% if prerequisites %}
   <ul>
     {% for p in prerequisites %}
-    <li><a href="{{ url_for('course.course_detail', course_id=prereq_id) }}">prereq_name </a>
-        {% if p.min_garde %} <span class="meta">(minimum grade {{p.min_grade}})</span> {% endif %}
+    <li><a href="{{ url_for('course.course_detail', course_id=p.prereq_id) }}">{{ p.prereq_id }} – {{ p.prereq_name }}</a>
+        {% if p.min_grade %} <span class="meta">(minimum grade {{p.min_grade}})</span> {% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -26,7 +26,6 @@
     <tr>
       <td>{{s.section_id}}</td>
       <td>{{s.semester}}</td>
-      <td>instructor_name</td>
       <td>{{ s.instructor_name or 'TBA'}}</td>
       <td>  {% for m in s.meetings %}
         {{ m.day }} {{ m.start_time|hhmm }}–{{ m.end_time|hhmm }} ({{ m.location }}){% if not loop.last %}<br>{% endif %}
