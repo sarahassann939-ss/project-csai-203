@@ -99,7 +99,7 @@ class CourseAdmin:
         if row['n'] > 0:
             raise ValueError('Cannot delete: students are registered in or completed this course.')
 
-        # if another course needs this one as a prerequisite, do not delete it
+       
         needed_by = query_all(
             "SELECT course_id FROM prerequisites WHERE prereq_id = %s",
             (course_id,)
@@ -146,7 +146,7 @@ class CourseAdmin:
         if row:
             raise ValueError('This prerequisite already exists.')
 
-        # A needs B and B needs A would be a loop
+        
         loop = query_one(
             "SELECT 1 FROM prerequisites "
             "WHERE course_id = %s AND prereq_id = %s",
