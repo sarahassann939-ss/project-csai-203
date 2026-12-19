@@ -17,7 +17,7 @@ def login():
         email = request.form.get('email', '')
         password = request.form.get('password', '')
         user = User.authenticate(email, password)
-        if user and user.verify_password(password):
+        if user:
             session.clear()
             session['user_id'] = user.user_id
             session['name'] = user.name
@@ -31,7 +31,8 @@ def login():
 @login_required()
 def dashboard():
     user = User.get_user_by_id(session['user_id'])
-    return render_template('dashboard.html', user=user)
+    if not user:
+        return render_template("error.html", message="User not found"), 404
 
 
 @auth_blueprint.route('/logout')

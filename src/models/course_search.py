@@ -14,9 +14,10 @@ class CourseSearch:
             sql_query += " AND c.department = %s"
             params.append(department)
         if elective:
-            sql_query += " AND c.is_elective = TRUE"
+            sql_query += " AND c.is_elective = %s"
+            params.append(1 if elective else 0) 
         sql_query += " ORDER BY c.course_id"
         rows = query_all(sql_query, tuple(params))
         return [Course(row['course_id'], row['title'], row['description'],
                        row['department'], row['credit_hours'], row['is_elective'])
-                for row in rows]
+                for row in rows]        

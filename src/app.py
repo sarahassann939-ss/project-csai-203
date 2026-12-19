@@ -38,3 +38,7 @@ def internal_server_error(e):
 
 if __name__ == '__main__':
     app.run(debug=Config.DEBUG)
+
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
