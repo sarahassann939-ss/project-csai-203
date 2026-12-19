@@ -1,11 +1,11 @@
 from DB import query_all
-GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "F"]
+GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-","D+","D","D-", "F"]
 
 
 def meets_min_grade(grade, min_grade):
     if not min_grade:
         return grade is not None and grade != "F"
-    if grade not in GRADES:
+    if grade not in GRADES or min_grade not in GRADES:
         return False
     return GRADES.index(grade) <= GRADES.index(min_grade)
 
